@@ -17,3 +17,7 @@ On a `v*` tag it builds the plugin, checks the tag against `version`, packs one 
 ## List it
 
 Open an issue or pull request in [deckyhub-registry](https://github.com/mazillka/deckyhub-registry), or use the [registry editor](https://deckyhub.com/contribute/editor.html). See [For plugin authors](https://github.com/mazillka/deckyhub-registry/blob/main/PLUGIN_AUTHORS.md).
+
+## For AI assistants
+
+`AGENTS.md` and `.agents/skills` tell an assistant how to release, update dependencies, test on a Deck and keep the code readable. Delete them if you do not use one.
