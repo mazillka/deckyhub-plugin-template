@@ -1,0 +1,50 @@
+# Push a tag such as v0.1.0 to publish a release DeckyHub can list.
+# The tag must match "version" in package.json. The workflow writes your repository into the
+# package.json packed in the ZIP, so you never have to remember it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Check the tag matches the version
+        run: |
+          version=$(jq -r .version package.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in package.json"
+            exit 1
+          fi
+
+      - name: Pack the ZIP
+        run: |
+          name=$(jq -r .name plugin.json)
+          mkdir -p "pack/$name"
+          cp -r plugin.json main.py dist "pack/$name/"
+          [ -d defaults ] && cp -r defaults "pack/$name/"
+          [ -d py_modules ] && cp -r py_modules "pack/$name/"
+          [ -f LICENSE ] && cp LICENSE "pack/$name/"
+          jq --arg repo "https://github.com/$GITHUB_REPOSITORY" '.repository = $repo' package.json > "pack/$name/package.json"
+          (cd pack && zip -qr "../${GITHUB_REPOSITORY#*/}.zip" "$name")
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "${GITHUB_REPOSITORY#*/}.zip" --generate-notes

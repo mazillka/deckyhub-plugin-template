@@ -1,0 +1,11 @@
+{
+  "name": "My Plugin",
+  "author": "your-github-name",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["utilities"],
+    "description": "What your plugin does, in one sentence.",
+    "image": ""
+  }
+}
